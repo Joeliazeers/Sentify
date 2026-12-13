@@ -1,53 +1,123 @@
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ThumbsUp, ArrowRight, MessageSquare, Smile, Frown } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import CommentItem from './CommentItem'
-import SectionHeader from './SectionHeader'
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card'
+import TranslatedText from './TranslatedText'
 import { useLanguage } from '../contexts/LanguageContext'
-import { SENTIMENT, formatNumber } from '../lib/sentiment'
+
+const SENTIMENTS = [
+  {
+    key: 'positive',
+    labelKey: 'positive',
+    Icon: Smile,
+    iconCls: 'text-positive',
+    variant: 'positive',
+    accentBorder: 'border-l-positive',
+    accentColor: 'hsl(158 78% 50%)',
+    gradFrom: 'from-positive',
+    headerBorder: 'border-t-positive',
+  },
+  {
+    key: 'negative',
+    labelKey: 'negative',
+    Icon: Frown,
+    iconCls: 'text-negative',
+    variant: 'negative',
+    accentBorder: 'border-l-negative',
+    accentColor: 'hsl(0 86% 67%)',
+    gradFrom: 'from-negative',
+    headerBorder: 'border-t-negative',
+  },
+]
+
+function CommentCard({ comment, s, t }) {
+  const pct = Math.round(comment.score * 100)
+  return (
+    <div
+      className={`relative rounded-xl border border-border bg-muted/20 p-3.5 hover:bg-muted/40 transition-colors duration-200`}
+    >
+      <div className="flex items-center gap-2 mb-2">
+        <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-[11px] font-bold shrink-0">
+          {comment.author?.charAt(0)?.toUpperCase() || '?'}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="text-xs font-semibold truncate">{comment.author || t('anonymous')}</div>
+          <Badge variant={s.variant} className="mt-0.5 text-[10px]">{pct}% {t('confidence')}</Badge>
+        </div>
+        {comment.like_count > 0 && (
+          <div className="flex items-center gap-1 text-[11px] text-muted-foreground shrink-0">
+            <ThumbsUp size={10} />
+            {comment.like_count.toLocaleString('id-ID')}
+          </div>
+        )}
+      </div>
+      <TranslatedText
+        text={comment.text}
+        className="text-xs text-muted-foreground leading-relaxed line-clamp-4 block"
+      />
+    </div>
+  )
+}
 
 export default function CommentHighlight({ topComments, videoId, sentimentCounts }) {
-  const { t, lang } = useLanguage()
+  const { t } = useLanguage()
   const navigate = useNavigate()
 
   return (
-    <section id="comment-highlight">
-      <SectionHeader title={t('highlightTitle')} sub={t('highlightDesc')} />
+    <div className="animate-fade-in-up delay-150" id="comment-highlight">
+      <div className="flex flex-col gap-0.5 mb-5">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-primary/10 border border-primary/20 text-primary shrink-0">
+            <MessageSquare size={15} />
+          </div>
+          <h3 className="font-display text-lg font-bold">{t('highlightTitle')}</h3>
+        </div>
+        <p className="text-sm text-muted-foreground pl-10">{t('highlightDesc')}</p>
+      </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        {['positive', 'negative'].map(key => {
-          const comments = topComments[key] || []
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {SENTIMENTS.map((s) => {
+          const comments = topComments[s.key] || []
           if (!comments.length) return null
-          const total = sentimentCounts?.[key] ?? 0
-          const { Icon, text } = SENTIMENT[key]
+          const totalCount = sentimentCounts?.[s.key] ?? null
 
           return (
-            <div key={key} className="flex flex-col rounded-lg border bg-card px-5 pb-4">
-              <h3 className={`flex items-center gap-2 border-b py-4 text-lg font-bold ${text}`}>
-                <Icon size={20} aria-hidden />
-                {t(key)}
-              </h3>
-              <div className="flex-1 divide-y">
+            <Card key={s.key} className={`border-t-2 ${s.headerBorder} flex flex-col`}>
+              <CardHeader className="pb-3 pt-4 px-4">
+                <CardTitle className="flex items-center gap-2 text-sm font-bold">
+                  <s.Icon size={16} className={s.iconCls} />
+                  {t(s.labelKey)}
+                  <span className="ml-auto text-xs text-muted-foreground font-normal">
+                    Top {comments.length}
+                  </span>
+                </CardTitle>
+              </CardHeader>
+
+              <CardContent className="px-4 pb-3 flex flex-col gap-2.5 flex-1">
                 {comments.map((c, i) => (
-                  <CommentItem key={i} comment={c} textClassName="line-clamp-4" />
+                  <CommentCard key={i} comment={c} s={s} t={t} />
                 ))}
-              </div>
-              {total > comments.length && (
-                <Button
-                  id={`show-all-${key}-btn`}
-                  variant="outline"
-                  className="mt-2 h-auto min-h-[2.75rem] w-full whitespace-normal"
-                  onClick={() => navigate(`/comments/${videoId}/${key}`)}
-                >
-                  {t('showAll')} {formatNumber(total, lang)}{' '}
-                  {lang === 'id' ? `komentar ${t(key).toLowerCase()}` : `${t(key).toLowerCase()} comments`}
-                  <ArrowRight size={16} aria-hidden />
-                </Button>
+              </CardContent>
+
+              {totalCount > comments.length && (
+                <CardFooter className="px-4 pt-0 pb-4">
+                  <Button
+                    id={`show-all-${s.key}-btn`}
+                    variant="outline"
+                    size="sm"
+                    className="w-full gap-2 text-xs"
+                    onClick={() => navigate(`/comments/${videoId}/${s.key}`)}
+                  >
+                    <ArrowRight size={13} />
+                    {t('showAll')} {totalCount.toLocaleString()} {t(s.labelKey)} {t('comments2')}
+                  </Button>
+                </CardFooter>
               )}
-            </div>
+            </Card>
           )
         })}
       </div>
-    </section>
+    </div>
   )
 }

@@ -62,7 +62,7 @@ export default function TranslatedText({ text, className = '', auto = false }) {
       {loading && auto ? (
         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
           <Loader2 size={11} className="animate-spin shrink-0" />
-          <span className="text-sm">{t('translating')}</span>
+          <span className="opacity-60 text-[11px]">{t('translating')}</span>
         </span>
       ) : (
         <>
@@ -71,11 +71,9 @@ export default function TranslatedText({ text, className = '', auto = false }) {
             <button
               onClick={handleTranslateClick}
               title={showTranslation ? t('showOriginal') : t('translate')}
-              aria-label={showTranslation ? t('showOriginal') : t('translate')}
-              aria-pressed={showTranslation}
-              className="inline-flex items-center justify-center ml-1 h-7 w-7 align-middle rounded hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
+              className="inline-flex items-center justify-center ml-2 p-1 rounded hover:bg-muted/50 text-muted-foreground hover:text-primary transition-colors"
             >
-              <Languages size={16} />
+              <Languages size={14} />
             </button>
           )}
         </>

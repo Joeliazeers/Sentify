@@ -69,18 +69,53 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ['"Source Sans 3"', "system-ui", "sans-serif"],
-        display: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
+        sans: ["Plus Jakarta Sans", "sans-serif"],
+        display: ["Plus Jakarta Sans", "sans-serif"],
       },
       keyframes: {
-        "fade-in": { from: { opacity: 0 }, to: { opacity: 1 } },
+        "accordion-down": {
+          from: { height: 0 },
+          to: { height: "var(--radix-accordion-content-height)" },
+        },
+        "accordion-up": {
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: 0 },
+        },
+        "fade-in-up": {
+          from: { opacity: 0 },
+          to:   { opacity: 1 },
+        },
+        "fade-in": {
+          from: { opacity: 0 },
+          to:   { opacity: 1 },
+        },
         shimmer: {
-          "0%": { backgroundPosition: "-200% 0" },
+          "0%":   { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
         },
+        "blob-float": {
+          "0%, 100%": { transform: "translate(0, 0) scale(1)" },
+          "33%":       { transform: "translate(30px, -30px) scale(1.05)" },
+          "66%":       { transform: "translate(-20px, 20px) scale(0.95)" },
+        },
+        "gradient-shift": {
+          "0%, 100%": { backgroundPosition: "0% 50%" },
+          "50%":       { backgroundPosition: "100% 50%" },
+        },
+        pulse: {
+          "0%, 100%": { opacity: 1 },
+          "50%":       { opacity: 0.5 },
+        },
+        spin: { to: { transform: "rotate(360deg)" } },
       },
       animation: {
-        "fade-in": "fade-in 0.25s ease-out both",
+        "fade-in-up":     "fade-in-up 0.5s cubic-bezier(0.4,0,0.2,1) both",
+        "fade-in":        "fade-in 0.4s cubic-bezier(0.4,0,0.2,1) both",
+        shimmer:          "shimmer 1.5s infinite",
+        "blob-float":     "blob-float 12s ease-in-out infinite",
+        "gradient-shift": "gradient-shift 4s ease infinite",
+        "pulse-slow":     "pulse 2s ease-in-out infinite",
+        spin:             "spin 1s linear infinite",
       },
     },
   },

@@ -1,18 +1,55 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft, ChevronLeft, ChevronRight,
-  ChevronsLeft, ChevronsRight, Loader2, AlertCircle, Search, X,
+  ArrowLeft, ThumbsUp, ChevronLeft, ChevronRight,
+  ChevronsLeft, ChevronsRight, Loader2, AlertCircle, Search, X, Smile, Frown,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import CommentItem from '@/components/CommentItem'
-import LanguageToggle from '@/components/LanguageToggle'
-import { SENTIMENT, formatNumber } from '@/lib/sentiment'
+import { Badge } from '@/components/ui/badge'
+import TranslatedText from '@/components/TranslatedText'
 import { getComments } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useLanguage } from '../contexts/LanguageContext'
 
 const PER_PAGE = 20
+
+// ─── Single comment card ──────────────────────────────────────────────────────
+function CommentCard({ comment, cfg, index, page, t }) {
+  const pct = Math.round(comment.score * 100)
+  const globalIndex = (page - 1) * PER_PAGE + index + 1
+  return (
+    <div className="flex gap-3 rounded-xl border border-border bg-muted/20 p-4 hover:bg-muted/40 transition-colors duration-200">
+      {/* Rank number */}
+      <div className="text-xs text-muted-foreground/40 font-mono w-6 pt-1 shrink-0 text-right select-none">
+        {globalIndex}
+      </div>
+
+      {/* Avatar */}
+      <div className={cn(
+        'w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-xs font-bold shrink-0',
+      )}>
+        {comment.author?.charAt(0)?.toUpperCase() || '?'}
+      </div>
+
+      {/* Body */}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+          <span className="text-sm font-semibold truncate max-w-[200px]">
+            {comment.author || t('anonymous')}
+          </span>
+          <Badge variant={cfg.badge} className="text-[10px] shrink-0">{pct}% {t('confidence')}</Badge>
+          {comment.like_count > 0 && (
+            <span className="flex items-center gap-1 text-[11px] text-muted-foreground ml-auto shrink-0">
+              <ThumbsUp size={10} />
+              {comment.like_count.toLocaleString()}
+            </span>
+          )}
+        </div>
+        <TranslatedText text={comment.text} className="text-sm text-muted-foreground leading-relaxed block" />
+      </div>
+    </div>
+  )
+}
 
 // ─── Pagination controls ──────────────────────────────────────────────────────
 function Pagination({ page, totalPages, onPageChange, isLoading, t }) {
@@ -29,7 +66,7 @@ function Pagination({ page, totalPages, onPageChange, isLoading, t }) {
 
   const showLeftDots  = range[0] > 2
   const showRightDots = range[range.length - 1] < totalPages - 1
-  const btnCls = 'h-11 w-11 p-0 text-sm tabular-nums'
+  const btnCls = 'h-8 w-8 p-0 text-xs'
 
   return (
     <div className="flex items-center justify-center gap-1.5 flex-wrap mt-8">
@@ -79,9 +116,30 @@ export default function CommentsPage() {
   const navigate  = useNavigate()
   const { t, lang } = useLanguage()
 
-  const key = sentiment in SENTIMENT ? sentiment : 'positive'
-  const { Icon: SentimentIcon, text: sentimentColor } = SENTIMENT[key]
-  const sentimentLabel = t(key)
+  // Sentiment config using translation keys
+  const SENTIMENT_CONFIG = {
+    positive: {
+      labelKey: 'positive',
+      Icon:     Smile,
+      badge:    'positive',
+      border:   'border-t-positive',
+      color:    'text-positive',
+      dotBg:    'bg-positive',
+      gradFrom: 'from-positive',
+    },
+    negative: {
+      labelKey: 'negative',
+      Icon:     Frown,
+      badge:    'negative',
+      border:   'border-t-negative',
+      color:    'text-negative',
+      dotBg:    'bg-negative',
+      gradFrom: 'from-negative',
+    },
+  }
+
+  const cfg = SENTIMENT_CONFIG[sentiment] ?? SENTIMENT_CONFIG.positive
+  const sentimentLabel = t(cfg.labelKey)
 
   const [page, setPage]           = useState(1)
   const [sortBy, setSortBy]       = useState('confidence')
@@ -116,59 +174,64 @@ export default function CommentsPage() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-3xl animate-fade-in px-5 pb-16 sm:px-8">
-      <header className="flex items-center justify-between gap-3 py-4">
-        <Button id="back-to-results-btn" variant="outline" size="sm" onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} aria-hidden />
-          {t('backToResults')}
-        </Button>
-        <LanguageToggle />
-      </header>
+    <div className="min-h-screen py-6 pb-16 animate-fade-in">
+      <div className="container max-w-3xl mx-auto px-6">
 
-      <main>
+        {/* ── Topbar ── */}
+        <div className="flex items-center gap-3 mb-6">
+          <Button id="back-to-results-btn" variant="outline" size="sm"
+            onClick={() => navigate(-1)} className="gap-1.5">
+            <ArrowLeft size={14} />
+            {t('backToResults')}
+          </Button>
+
+          <div className={cn(
+            'flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border',
+            cfg.color,
+            sentiment === 'positive' && 'border-positive/25 bg-positive/10',
+            sentiment === 'negative' && 'border-negative/25 bg-negative/10',
+          )}>
+            <cfg.Icon size={13} />
+            {sentimentLabel} {t('comments2')}
+          </div>
+        </div>
+
+        {/* ── Video info ── */}
         {data && (
-          <p className="mt-4 text-muted-foreground">
-            {data.channel_name}: {data.video_title}
-          </p>
+          <div className="flex gap-4 rounded-2xl border border-border bg-card p-4 mb-6 animate-fade-in-up">
+            {data.video_thumbnail && (
+              <img src={data.video_thumbnail} alt={data.video_title}
+                className="w-28 h-16 object-cover rounded-lg border border-border shrink-0" />
+            )}
+            <div className="flex flex-col justify-center gap-1 min-w-0">
+              <span className="text-xs font-semibold text-muted-foreground">
+                {data.channel_name}
+              </span>
+              <h2 className="font-display text-base font-bold leading-snug line-clamp-2">
+                {data.video_title}
+              </h2>
+            </div>
+          </div>
         )}
 
-        <h1 className={`mt-2 flex items-center gap-2 text-2xl font-bold sm:text-3xl ${sentimentColor}`}>
-          <SentimentIcon size={28} className="shrink-0" aria-hidden />
-          {t('allComments')}: {sentimentLabel}
-        </h1>
-        {data && (
-          <p className="mt-1 text-muted-foreground tabular-nums">
-            {formatNumber(data.total, lang)} {t('comments')}
-            {data.total_pages > 1 && `, ${t('page').toLowerCase()} ${page} ${t('of')} ${data.total_pages}`}
-          </p>
-        )}
-
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              placeholder={t('searchPlaceholder')}
-              aria-label={t('searchPlaceholder')}
-              className="h-11 w-full rounded-lg border border-input bg-card pl-9 pr-11 text-base disabled:opacity-50"
-              disabled={isLoading && !data}
-            />
-            {search && (
-              <button
-                onClick={() => handleSearchChange('')}
-                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
-                aria-label={t('clearSearch')}
-              >
-                <X size={16} />
-              </button>
+        {/* ── Page heading ── */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-5">
+          <div>
+            <h1 className="font-display text-xl font-bold">
+              <cfg.Icon size={20} className={cn('inline mr-2 -mt-1', cfg.color)} />
+              {t('allComments')} {sentimentLabel}
+            </h1>
+            {data && (
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {data.total.toLocaleString()} {t('comments')}
+                {data.total_pages > 1 && ` • ${t('page')} ${page} ${t('of')} ${data.total_pages}`}
+              </p>
             )}
           </div>
-          <label className="flex items-center gap-2">
-            <span className="text-muted-foreground">{t('sortBy')}</span>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-muted-foreground">{t('sortBy')}:</span>
             <select
-              className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-base disabled:opacity-50"
+              className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
               value={sortBy}
               onChange={(e) => fetchPage(1, e.target.value, search)}
               disabled={isLoading}
@@ -176,47 +239,74 @@ export default function CommentsPage() {
               <option value="confidence">{t('sortConfidence')}</option>
               <option value="likes">{t('sortLikes')}</option>
             </select>
-          </label>
+          </div>
+        </div>
+
+        {/* ── Search bar ── */}
+        <div className="relative mb-4">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            placeholder={t('searchPlaceholder')}
+            className="w-full h-9 rounded-lg border border-input bg-background pl-9 pr-9 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
+            disabled={isLoading && !data}
+          />
+          {search && (
+            <button
+              onClick={() => handleSearchChange('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label={t('clearSearch')}
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
         {search && data && (
-          <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">
-            {formatNumber(data.total, lang)} {t('searchResultsFor')} &ldquo;{search}&rdquo;
+          <p className="text-xs text-muted-foreground mb-3">
+            {data.total.toLocaleString()} {t('searchResultsFor')} &ldquo;{search}&rdquo;
           </p>
         )}
 
+        {/* ── Error banner ── */}
         {error && (
-          <div role="alert" className="mt-4 flex items-center gap-2 rounded-lg border border-negative/30 bg-negative-muted px-4 py-3 text-negative">
-            <AlertCircle size={18} className="shrink-0" aria-hidden />
+          <div className="flex items-center gap-2 rounded-xl border border-negative/20 bg-negative/8 px-4 py-3 text-sm text-negative mb-6">
+            <AlertCircle size={16} className="shrink-0" />
             {error}
           </div>
         )}
 
+        {/* ── Loading skeleton ── */}
         {isLoading && !data && (
-          <div className="mt-4 flex flex-col gap-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="skeleton h-24 rounded-lg" />
+          <div className="flex flex-col gap-3">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="h-24 rounded-xl skeleton" />
             ))}
           </div>
         )}
 
+        {/* ── Comment list ── */}
         {data && (
           <>
             <div className={cn(
-              'mt-4 divide-y rounded-lg border bg-card px-5 transition-opacity',
-              isLoading && 'pointer-events-none opacity-50',
+              'flex flex-col gap-3 transition-opacity duration-200',
+              isLoading && 'opacity-50 pointer-events-none',
             )}>
               {data.comments.length === 0 ? (
-                <p className="py-16 text-center text-muted-foreground">
+                <p className="text-center py-16 text-muted-foreground text-sm">
                   {search ? t('noSearchResults') : t('noComments')}
                 </p>
               ) : (
-                data.comments.map((c, i) => <CommentItem key={`${page}-${i}`} comment={c} />)
+                data.comments.map((c, i) => (
+                  <CommentCard key={`${page}-${i}`} comment={c} cfg={cfg} index={i} page={page} t={t} />
+                ))
               )}
             </div>
 
             {isLoading && (
-              <div className="flex items-center justify-center gap-2 py-4 text-muted-foreground" role="status">
-                <Loader2 size={16} className="animate-spin" aria-hidden />
+              <div className="flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground">
+                <Loader2 size={15} className="animate-spin" />
                 {t('loadingPage')} {page}…
               </div>
             )}
@@ -230,16 +320,16 @@ export default function CommentsPage() {
             />
 
             {data.total_pages > 1 && (
-              <p className="mt-3 text-center text-sm text-muted-foreground tabular-nums">
+              <p className="text-center text-xs text-muted-foreground mt-3">
                 {t('showing')}{' '}
-                {formatNumber((page - 1) * PER_PAGE + 1, lang)}–
-                {formatNumber(Math.min(page * PER_PAGE, data.total), lang)}{' '}
-                {t('outOf')} {formatNumber(data.total, lang)} {t('comments')}
+                {((page - 1) * PER_PAGE + 1).toLocaleString()}–
+                {Math.min(page * PER_PAGE, data.total).toLocaleString()}{' '}
+                {t('outOf')} {data.total.toLocaleString()} {t('comments')}
               </p>
             )}
           </>
         )}
-      </main>
+      </div>
     </div>
   )
 }

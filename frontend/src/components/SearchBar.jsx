@@ -11,28 +11,29 @@ function isValidYouTubeUrl(url) {
 export default function SearchBar({ onAnalyze, isLoading }) {
   const [url, setUrl] = useState('')
   const [touched, setTouched] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
   const { t } = useLanguage()
 
   const isValid = isValidYouTubeUrl(url)
-  const showError = !isValid && (submitted || (touched && url.length > 0))
+  const showError = touched && url.length > 0 && !isValid
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    setSubmitted(true)
     if (!isValid || isLoading) return
     onAnalyze(url.trim())
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full" id="search-form" noValidate>
-      <label htmlFor="youtube-url-input" className="mb-2 block font-semibold">{t('urlLabel')}</label>
-      <div className="flex flex-col items-stretch gap-2 sm:flex-row">
+    <form onSubmit={handleSubmit} className="w-full max-w-3xl mx-auto" id="search-form">
+      <div className="flex flex-col sm:flex-row gap-2 items-stretch">
+
+        {/* URL Input */}
         <div className={cn(
-          "flex min-w-0 flex-1 items-center gap-2 rounded-lg border bg-card pl-3 focus-within:ring-2 focus-within:ring-ring",
-          showError ? "border-negative" : "border-input"
+          "flex-1 flex items-center gap-2 px-4 rounded-xl border bg-secondary/40 transition-all duration-200",
+          showError
+            ? "border-negative/50 ring-2 ring-negative/20"
+            : "border-border focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20"
         )}>
-          <Youtube size={20} className="shrink-0 text-muted-foreground" aria-hidden />
+          <Youtube size={18} className="text-muted-foreground shrink-0" />
           <input
             id="youtube-url-input"
             type="url"
@@ -43,30 +44,40 @@ export default function SearchBar({ onAnalyze, isLoading }) {
             disabled={isLoading}
             autoComplete="off"
             spellCheck="false"
-            aria-invalid={showError}
-            aria-describedby={showError ? 'url-error' : undefined}
-            className="h-12 min-w-0 flex-1 border-none bg-transparent text-base outline-none placeholder:text-muted-foreground disabled:opacity-60"
+            className="flex-1 bg-transparent border-none outline-none text-sm text-foreground placeholder:text-muted-foreground py-3 disabled:opacity-60"
           />
           {url && (
             <button
               type="button"
-              onClick={() => { setUrl(''); setTouched(false); setSubmitted(false) }}
-              aria-label={t('clearSearch')}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground"
+              onClick={() => { setUrl(''); setTouched(false) }}
+              className="text-muted-foreground hover:text-foreground transition-colors"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           )}
         </div>
 
-        <Button id="analyze-btn" type="submit" size="lg" disabled={isLoading} className="shrink-0">
-          <Search size={18} aria-hidden />
+        {/* Submit */}
+        <Button
+          id="analyze-btn"
+          type="submit"
+          size="lg"
+          disabled={!isValid || isLoading}
+          className="rounded-xl px-6 shrink-0 w-full sm:w-auto"
+        >
+          {isLoading ? (
+            <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          ) : (
+            <Search size={17} />
+          )}
           {isLoading ? t('analyzing') : t('analyze')}
         </Button>
       </div>
 
       {showError && (
-        <p id="url-error" role="alert" className="mt-2 text-negative">{t('invalidUrl')}</p>
+        <p className="mt-2.5 pl-1 text-sm text-negative">
+          {t('invalidUrl')}
+        </p>
       )}
     </form>
   )
