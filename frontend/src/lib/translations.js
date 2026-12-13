@@ -1,18 +1,34 @@
 export const translations = {
   id: {
+    title: 'Baca suasana kolom komentar YouTube',
+    urlLabel: 'Link video YouTube',
+    exampleTitle: 'Contoh pembacaan',
+    example1: 'Penjelasannya runtut banget, langsung paham.',
+    example2: 'Ada yang tahu lagu di menit 2:10?',
+    example3: 'Suaranya kekecilan, susah diikuti.',
+    pointHighlight: 'Komentar paling mewakili dari tiap sentimen',
+    pointWords: 'Kata yang paling sering muncul',
+    pointTranslate: 'Terjemahan ke Indonesia atau Inggris',
+    model: 'Model: XLM-RoBERTa',
+    neutral: 'Netral',
+    verdict_positive: 'komentar bernada positif',
+    verdict_neutral: 'komentar bernada netral',
+    verdict_negative: 'komentar bernada negatif',
+    distributionTitle: 'Distribusi sentimen',
+    step3: 'Menjalankan model AI (XLM-RoBERTa)',
+    highlightDesc: 'Lima komentar dengan tingkat keyakinan model tertinggi di tiap sentimen',
+    wordCloudTitle: 'Kata yang sering muncul',
+    timelineDesc: 'Rasio positif dan negatif mengikuti urutan komentar yang diambil',
+    allComments: 'Semua komentar',
+    confidence: 'yakin',
+    likes: 'suka',
+    done: 'selesai',
+    cancel: 'Batalkan analisis',
+    etaCalculating: 'Menghitung estimasi...',
+    eta: 'Perkiraan sisa waktu',
+
     // Home.jsx
-    poweredBy: 'Powered by XLM-RoBERTa Fine-tuned',
-    title1: 'Analisis Sentimen',
-    title2: 'Komentar YouTube',
     subtitle: 'Masukkan link video YouTube dan biarkan AI menganalisis ribuan komentar dalam hitungan detik.',
-    feat1Title: 'Donut Chart Interaktif',
-    feat1Desc: 'Persentase sentimen dengan visualisasi dinamis',
-    feat2Title: 'Highlight Komentar',
-    feat2Desc: 'Top 5 komentar representatif per sentimen',
-    feat3Title: 'Auto Translate',
-    feat3Desc: 'Terjemahkan komentar ke Bahasa Indonesia / Inggris',
-    feat4Title: 'Non-blocking UI',
-    feat4Desc: 'Proses hingga 10.000 komentar tanpa freeze',
     footer: 'Sentify • Analisis Sentimen Multilingual (Indonesia & Inggris)',
     invalidUrl: 'URL YouTube tidak valid. Contoh: https://www.youtube.com/watch?v=...',
 
@@ -29,7 +45,6 @@ export const translations = {
     reanalyze: 'Analisis Ulang',
 
     // SentimentChart.jsx
-    distributionTitle: 'Distribusi Sentimen',
     positive: 'Positif',
     negative: 'Negatif',
     comments: 'komentar',
@@ -47,8 +62,6 @@ export const translations = {
 
     // CommentHighlight.jsx
     highlightTitle: 'Komentar Representatif',
-    highlightDesc: 'Komentar terpilih dengan confidence score tertinggi per kategori',
-    confidence: 'konfiden',
     anonymous: 'Anonim',
     positiveComments: 'Komentar Positif',
     negativeComments: 'Komentar Negatif',
@@ -57,7 +70,6 @@ export const translations = {
     comments2: 'Komentar',
 
     // CommentsPage.jsx
-    allComments: 'Semua Komentar',
     allPositiveComments: 'Semua Komentar Positif',
     allNegativeComments: 'Semua Komentar Negatif',
     backToResults: 'Kembali ke Hasil',
@@ -77,7 +89,6 @@ export const translations = {
     outOf: 'dari',
 
     // WordCloudPanel.jsx
-    wordCloudTitle: 'Awan Kata (Word Cloud)',
     wordCloudDesc: 'Kata yang paling sering muncul di komentar positif dan negatif',
     uniqueWords: 'kata unik',
     notEnoughData: 'Tidak cukup data kata',
@@ -94,12 +105,10 @@ export const translations = {
     analyzingComments: 'Menganalisis Komentar...',
     step1: 'Mengambil komentar dari YouTube',
     step2: 'Memfilter spam & komentar tidak relevan',
-    step3: 'Menjalankan model AI (XLM-RoBERTa)',
     step4: 'Menyusun hasil analisis',
 
     // SentimentTimeline.jsx
     timelineTitle: 'Timeline Sentimen',
-    timelineDesc: 'Rasio sentimen sepanjang urutan komentar yang diambil',
     timelineBatch: 'Kelompok',
     timelineNoData: 'Data timeline tidak tersedia untuk hasil dari cache lama.',
 
@@ -110,19 +119,35 @@ export const translations = {
     noSearchResults: 'Tidak ada komentar yang cocok.',
   },
   en: {
+    title: 'Read the mood of a YouTube comment section',
+    urlLabel: 'YouTube video link',
+    exampleTitle: 'Example reading',
+    example1: 'Such a clear explanation, I got it right away.',
+    example2: 'Anyone know the song at 2:10?',
+    example3: 'The audio is too quiet, hard to follow.',
+    pointHighlight: 'The most representative comments for each sentiment',
+    pointWords: 'The words that come up most',
+    pointTranslate: 'Translation into Indonesian or English',
+    model: 'Model: XLM-RoBERTa',
+    neutral: 'Neutral',
+    verdict_positive: 'of comments are positive',
+    verdict_neutral: 'of comments are neutral',
+    verdict_negative: 'of comments are negative',
+    distributionTitle: 'Sentiment distribution',
+    step3: 'Running AI model (XLM-RoBERTa)',
+    highlightDesc: 'The five comments the model is most confident about, per sentiment',
+    wordCloudTitle: 'Frequent words',
+    timelineDesc: 'Positive and negative ratio across the order comments were fetched',
+    allComments: 'All comments',
+    confidence: 'confident',
+    likes: 'likes',
+    done: 'done',
+    cancel: 'Cancel analysis',
+    etaCalculating: 'Calculating estimate...',
+    eta: 'Estimated time remaining',
+
     // Home.jsx
-    poweredBy: 'Powered by XLM-RoBERTa Fine-tuned',
-    title1: 'Sentiment Analysis',
-    title2: 'YouTube Comments',
     subtitle: 'Paste a YouTube video link and let AI analyze thousands of comments in seconds.',
-    feat1Title: 'Interactive Donut Chart',
-    feat1Desc: 'Sentiment percentages with dynamic visualization',
-    feat2Title: 'Comment Highlights',
-    feat2Desc: 'Top 5 representative comments per sentiment',
-    feat3Title: 'Auto Translate',
-    feat3Desc: 'Translate comments to Indonesian / English',
-    feat4Title: 'Non-blocking UI',
-    feat4Desc: 'Process up to 10,000 comments without freezing',
     footer: 'Sentify • Multilingual Sentiment Analysis (Indonesian & English)',
     invalidUrl: 'Invalid YouTube URL. Example: https://www.youtube.com/watch?v=...',
 
@@ -139,7 +164,6 @@ export const translations = {
     reanalyze: 'Reanalyze',
 
     // SentimentChart.jsx
-    distributionTitle: 'Sentiment Distribution',
     positive: 'Positive',
     negative: 'Negative',
     comments: 'comments',
@@ -157,8 +181,6 @@ export const translations = {
 
     // CommentHighlight.jsx
     highlightTitle: 'Representative Comments',
-    highlightDesc: 'Selected comments with the highest confidence score per category',
-    confidence: 'confident',
     anonymous: 'Anonymous',
     positiveComments: 'Positive Comments',
     negativeComments: 'Negative Comments',
@@ -167,7 +189,6 @@ export const translations = {
     comments2: 'Comments',
 
     // CommentsPage.jsx
-    allComments: 'All',
     allPositiveComments: 'All Positive Comments',
     allNegativeComments: 'All Negative Comments',
     backToResults: 'Back to Results',
@@ -187,7 +208,6 @@ export const translations = {
     outOf: 'of',
 
     // WordCloudPanel.jsx
-    wordCloudTitle: 'Word Cloud',
     wordCloudDesc: 'Most frequently used words in positive and negative comments',
     uniqueWords: 'unique words',
     notEnoughData: 'Not enough word data',
@@ -204,12 +224,10 @@ export const translations = {
     analyzingComments: 'Analyzing Comments...',
     step1: 'Fetching comments from YouTube',
     step2: 'Filtering spam & irrelevant comments',
-    step3: 'Running AI model (XLM-RoBERTa)',
     step4: 'Compiling analysis results',
 
     // SentimentTimeline.jsx
     timelineTitle: 'Sentiment Timeline',
-    timelineDesc: 'Sentiment ratio across the fetched comment order',
     timelineBatch: 'Batch',
     timelineNoData: 'Timeline data is not available for older cached results.',
 

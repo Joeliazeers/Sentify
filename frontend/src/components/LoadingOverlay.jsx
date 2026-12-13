@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../contexts/LanguageContext'
 import TranslatedText from './TranslatedText'
-import { X } from 'lucide-react'
-
-const SVG_R = 54
-const CIRC = 2 * Math.PI * SVG_R
+import { Check, Loader2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 function formatEta(seconds) {
   if (!isFinite(seconds) || seconds <= 0) return null
@@ -15,7 +13,7 @@ function formatEta(seconds) {
 }
 
 export default function LoadingOverlay({ progress, message, onCancel }) {
-  const { t, lang } = useLanguage()
+  const { t } = useLanguage()
 
   // ETA: recalculate rate only when progress changes, then count down each second
   const lastSnapshotRef = useRef({ p: -1, t: 0 })
@@ -58,159 +56,52 @@ export default function LoadingOverlay({ progress, message, onCancel }) {
     if (progress >= STEPS[i].threshold) activeStep = i
   }
 
-  const dashOffset = CIRC * (1 - progress / 100)
-
   return (
-    <>
-      <style>{`
-        @keyframes _lo_glow {
-          0%, 100% { opacity: 0.10; transform: scale(1); }
-          50%       { opacity: 0.26; transform: scale(1.07); }
-        }
-      `}</style>
-
-      <div className="flex flex-col items-center py-14 px-6 animate-fade-in" id="loading-overlay">
-
-        {/* ── Progress ring ── */}
-        <div className="relative mb-10" style={{ width: 200, height: 200 }}>
-
-          {/* Background glow pulse */}
-          <div style={{
-            position: 'absolute', inset: 0, borderRadius: '50%',
-            background: 'radial-gradient(circle, hsl(0 84% 60% / 0.16) 0%, transparent 68%)',
-            animation: '_lo_glow 2.8s ease-in-out infinite',
-          }} />
-
-          {/* SVG ring */}
-          <svg width="200" height="200" viewBox="0 0 140 140" style={{ position: 'absolute', inset: 0 }}>
-            <defs>
-              <linearGradient id="lo-arc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%"   stopColor="hsl(0 84% 60%)" />
-                <stop offset="100%" stopColor="hsl(28 95% 65%)" />
-              </linearGradient>
-              <filter id="lo-arc-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="2" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-            {/* Track */}
-            <circle cx="70" cy="70" r={SVG_R}
-              fill="none" stroke="hsl(222 17% 14%)" strokeWidth="7"
-            />
-            {/* Progress arc */}
-            <circle cx="70" cy="70" r={SVG_R}
-              fill="none"
-              stroke="url(#lo-arc-grad)"
-              strokeWidth="7"
-              strokeLinecap="round"
-              strokeDasharray={CIRC}
-              strokeDashoffset={dashOffset}
-              transform="rotate(-90 70 70)"
-              filter="url(#lo-arc-glow)"
-              style={{ transition: 'stroke-dashoffset 0.7s cubic-bezier(0.4,0,0.2,1)' }}
-            />
-          </svg>
-
-          {/* Center: percentage */}
-          <div style={{
-            position: 'absolute', inset: 0,
-            display: 'flex', flexDirection: 'column',
-            alignItems: 'center', justifyContent: 'center',
-          }}>
-            <span style={{
-              fontFamily: 'Plus Jakarta Sans, sans-serif',
-              fontSize: 38, fontWeight: 900, lineHeight: 1, letterSpacing: '-0.02em',
-            }}>
-              {progress}
-              <span style={{ fontSize: 18, fontWeight: 700, opacity: 0.45 }}>%</span>
-            </span>
-            <span style={{
-              fontSize: 9, textTransform: 'uppercase',
-              letterSpacing: '0.13em', fontWeight: 600, opacity: 0.4, marginTop: 4,
-            }}>
-              {lang === 'id' ? 'selesai' : 'done'}
-            </span>
-          </div>
-        </div>
-
-        {/* Title */}
-        <h2 className="font-display text-xl font-bold mb-2 text-center">
-          {t('analyzingComments')}
-        </h2>
-
-        {/* Dynamic message */}
-        <p className="text-muted-foreground text-sm mb-7 text-center min-h-[20px] max-w-xs">
-          <TranslatedText text={message} auto={true} />
-        </p>
-
-        {/* Steps */}
-        <div className="flex flex-col gap-2.5 w-full max-w-xs mb-5">
-          {STEPS.map((step, i) => {
-            const isDone   = i < activeStep
-            const isActive = i === activeStep
-            return (
-              <div
-                key={i}
-                className={`flex items-center gap-3 text-sm transition-all duration-300 ${
-                  isDone   ? 'text-foreground/75' :
-                  isActive ? 'text-primary font-medium' :
-                  'text-muted-foreground/40'
-                }`}
-              >
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 border transition-all duration-300 ${
-                  isDone   ? 'bg-positive/10 border-positive/30 text-positive' :
-                  isActive ? 'bg-primary/12 border-primary/40 text-primary' :
-                  'bg-muted/30 border-border/50'
-                }`}>
-                  {isDone ? '✓' : isActive ? (
-                    <span
-                      className="w-2 h-2 rounded-full border border-primary/40"
-                      style={{ borderTopColor: 'hsl(var(--primary))', animation: 'spin 0.8s linear infinite' }}
-                    />
-                  ) : ''}
-                </div>
-                <span className="leading-tight">{step.label}</span>
-                {isActive && (
-                  <span className="ml-auto text-[10px] font-mono text-primary/60 tabular-nums shrink-0">
-                    {progress}%
-                  </span>
-                )}
-              </div>
-            )
-          })}
-        </div>
-
-        {/* ETA badge */}
-        <div className="h-7 flex items-center justify-center mb-5">
-          {etaSeconds ? (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground/80 bg-muted/30 border border-border/50 rounded-full px-3.5 py-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-pulse" />
-              {lang === 'id'
-                ? `Estimasi selesai dalam ${formatEta(etaSeconds)}`
-                : `Estimated ${formatEta(etaSeconds)} remaining`}
-            </div>
-          ) : progress > 0 ? (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground/40">
-              <span className="w-1 h-1 rounded-full bg-muted-foreground/30 animate-pulse" />
-              {lang === 'id' ? 'Menghitung estimasi...' : 'Calculating estimate...'}
-            </div>
-          ) : null}
-        </div>
-
-        {/* Cancel button */}
-        {onCancel && (
-          <button
-            onClick={onCancel}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium text-muted-foreground border border-border/60 bg-card/40 hover:border-negative/50 hover:text-negative hover:bg-negative/5 transition-all duration-200 group"
-          >
-            <X size={14} className="transition-transform duration-200 group-hover:rotate-90" />
-            {lang === 'id' ? 'Batalkan Analisis' : 'Cancel Analysis'}
-          </button>
-        )}
+    <div className="mx-auto w-full max-w-md animate-fade-in" id="loading-overlay">
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="text-2xl font-bold">{t('analyzingComments')}</h1>
+        <span className="font-display text-2xl font-bold tabular-nums">{progress}%</span>
       </div>
-    </>
+
+      <div
+        role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={t('analyzingComments')}
+        className="mt-3 h-2 overflow-hidden rounded-full bg-secondary"
+      >
+        <div className="h-full rounded-full bg-primary transition-[width] duration-700" style={{ width: `${progress}%` }} />
+      </div>
+
+      <p className="mt-3 min-h-[1.5rem] text-muted-foreground" aria-live="polite">
+        <TranslatedText text={message} auto={true} />
+      </p>
+
+      <ol className="mt-4 divide-y border-y">
+        {STEPS.map((step, i) => {
+          const isDone = i < activeStep
+          const isActive = i === activeStep
+          return (
+            <li
+              key={i}
+              aria-current={isActive ? 'step' : undefined}
+              className={`flex items-center gap-3 py-3 ${isActive ? 'font-semibold' : isDone ? '' : 'text-muted-foreground'}`}
+            >
+              <span className="flex w-5 shrink-0 justify-center">
+                {isDone ? <Check size={18} className="text-positive" aria-label={t('done')} />
+                  : isActive ? <Loader2 size={18} className="animate-spin text-primary" aria-hidden />
+                  : <span className="h-1.5 w-1.5 rounded-full bg-border" aria-hidden />}
+              </span>
+              {step.label}
+            </li>
+          )
+        })}
+      </ol>
+
+      <p className="mt-3 min-h-[1.5rem] text-sm text-muted-foreground tabular-nums">
+        {etaSeconds ? `${t('eta')}: ${formatEta(etaSeconds)}` : progress > 0 ? t('etaCalculating') : null}
+      </p>
+
+      {onCancel && (
+        <Button variant="outline" className="mt-4" onClick={onCancel}>{t('cancel')}</Button>
+      )}
+    </div>
   )
 }
